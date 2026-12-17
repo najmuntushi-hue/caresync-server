@@ -10,6 +10,7 @@ app.use(express.json());
 app.get('/', (req, res) => res.json({ status: 'CareSync API running' }));
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/doctors', require('./routes/doctors'));
+app.use('/api/slots', require('./routes/slots'));
 // ROUTES
 app.use((err, req, res, next) => {
   if (err.code === 11000) return res.status(409).json({ message: 'Already exists' });
