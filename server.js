@@ -7,6 +7,7 @@ const app = express();
 app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json());
 app.get('/', (req, res) => res.json({ status: 'CareSync API running' }));
+app.use('/api/auth', require('./routes/auth'));
 // ROUTES
 app.use((err, req, res, next) => {
   if (err.code === 11000) return res.status(409).json({ message: 'Already exists' });
