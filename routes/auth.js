@@ -10,11 +10,11 @@ const session = (u) => ({
 });
 
 router.post('/register', async (req, res) => {
-  const { name, email, password, role, image } = req.body;
+  const { name, email, password, role, image, department, location, fee, clinic } = req.body;
   if (!/^(?=.*[a-z])(?=.*[A-Z]).{6,}$/.test(password || ''))
     return res.status(400).json({ message: 'Password needs 6+ characters with upper and lowercase letters' });
   const user = await User.create({
-    name, email, image,
+    name, email, image, department, location, fee, clinic,
     password: await bcrypt.hash(password, 10),
     role: role === 'operator' ? 'operator' : 'patient',
   });
@@ -30,3 +30,4 @@ router.post('/login', async (req, res) => {
 
 router.get('/me', auth(), (req, res) => res.json(req.user));
 module.exports = router;
+

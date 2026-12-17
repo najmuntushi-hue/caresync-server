@@ -1,3 +1,4 @@
+require('dns').setServers(['8.8.8.8', '1.1.1.1']);
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
@@ -8,6 +9,7 @@ app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json());
 app.get('/', (req, res) => res.json({ status: 'CareSync API running' }));
 app.use('/api/auth', require('./routes/auth'));
+app.use('/api/doctors', require('./routes/doctors'));
 // ROUTES
 app.use((err, req, res, next) => {
   if (err.code === 11000) return res.status(409).json({ message: 'Already exists' });
