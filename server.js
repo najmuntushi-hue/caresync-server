@@ -14,6 +14,7 @@ app.use('/api/slots', require('./routes/slots'));
 app.use('/api/appointments', require('./routes/appointments'));
 app.use('/api/analytics', require('./routes/analytics'));
 app.use('/api/admin', require('./routes/admin'));
+app.use('/api/ai', require('./routes/ai'));
 // ROUTES
 app.use((err, req, res, next) => {
   if (err.code === 11000) return res.status(409).json({ message: 'Already exists' });
