@@ -7,6 +7,7 @@ const mongoose = require('mongoose');
 const app = express();
 app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.get('/', (req, res) => res.json({ status: 'CareSync API running' }));
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/doctors', require('./routes/doctors'));
@@ -15,6 +16,7 @@ app.use('/api/appointments', require('./routes/appointments'));
 app.use('/api/analytics', require('./routes/analytics'));
 app.use('/api/admin', require('./routes/admin'));
 app.use('/api/ai', require('./routes/ai'));
+app.use('/api/payment', require('./routes/payment'));
 // ROUTES
 app.use((err, req, res, next) => {
   if (err.code === 11000) return res.status(409).json({ message: 'Already exists' });
