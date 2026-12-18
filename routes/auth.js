@@ -25,9 +25,11 @@ router.post('/login', async (req, res) => {
   const user = await User.findOne({ email: String(req.body.email).toLowerCase() }).select('+password');
   if (!user || !(await bcrypt.compare(String(req.body.password), user.password)))
     return res.status(401).json({ message: 'Wrong email or password' });
+  if (user.suspended) return res.status(403).json({ message: 'Account suspended' });
   res.json(session(user));
 });
 
 router.get('/me', auth(), (req, res) => res.json(req.user));
 module.exports = router;
+
 

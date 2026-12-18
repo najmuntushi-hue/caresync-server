@@ -10,4 +10,6 @@ module.exports = model('User', new Schema({
   fee: { type: Number, min: 0 },
   clinic: String,
   verified: { type: Boolean, default: false },
+  suspended: { type: Boolean, default: false },
 }, { timestamps: true }));
+
