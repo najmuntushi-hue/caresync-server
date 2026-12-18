@@ -20,7 +20,7 @@ Suggest relevant doctors only from this list of CareSync specialists: ${list}.
 Do not diagnose and do not prescribe medicines. For emergencies such as chest pain, trouble breathing, stroke signs or heavy bleeding, tell the person to go to the nearest hospital immediately.
 End every answer with: This is not a substitute for professional medical advice.`;
 
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
@@ -36,3 +36,4 @@ End every answer with: This is not a substitute for professional medical advice.
   res.json({ reply });
 });
 module.exports = router;
+
