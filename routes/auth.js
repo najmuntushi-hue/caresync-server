@@ -30,6 +30,15 @@ router.post('/login', async (req, res) => {
 });
 
 router.get('/me', auth(), (req, res) => res.json(req.user));
+router.patch('/me', auth(), async (req, res) => {
+  const update = {};
+  for (const k of ['name', 'bio', 'phone', 'image']) {
+    if (typeof req.body[k] === 'string') update[k] = req.body[k].trim().slice(0, 500);
+  }
+  if (update.name === '') delete update.name;
+  res.json(await User.findByIdAndUpdate(req.user._id, update, { new: true, runValidators: true }));
+});
 module.exports = router;
+
 
 

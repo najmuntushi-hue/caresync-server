@@ -5,6 +5,8 @@ module.exports = model('User', new Schema({
   password: { type: String, required: true, select: false },
   role: { type: String, enum: ['patient', 'operator', 'admin'], default: 'patient' },
   image: String,
+  bio: String,
+  phone: String,
   department: String,
   location: String,
   fee: { type: Number, min: 0 },
@@ -12,4 +14,5 @@ module.exports = model('User', new Schema({
   verified: { type: Boolean, default: false },
   suspended: { type: Boolean, default: false },
 }, { timestamps: true }));
+
 
