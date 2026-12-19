@@ -7,11 +7,12 @@ const toClient = (p) => `${process.env.CLIENT_URL}/payment/${p}`;
 
 router.post('/init', auth('patient'), async (req, res) => {
   const { SSLCOMMERZ_STORE_ID: id, SSLCOMMERZ_STORE_PASS: pass, SERVER_URL } = process.env;
-  if (!id || !pass || !SERVER_URL) return res.status(503).json({ message: 'Payment is not configured' });
+  if (process.env.PAYMENT_MODE !== 'demo' && (!id || !pass || !SERVER_URL)) return res.status(503).json({ message: 'Payment is not configured' });
   const a = await Appointment.findOne({ _id: req.body.appointmentId, patientId: req.user._id, status: 'Pending', paymentStatus: 'Unpaid' });
   if (!a) return res.status(404).json({ message: 'Pending unpaid appointment not found' });
   a.transactionId = `CS${Date.now()}${Math.floor(Math.random() * 1000)}`;
   await a.save();
+  if (process.env.PAYMENT_MODE === 'demo') return res.json({ url: `${process.env.CLIENT_URL}/payment/demo?tran=${a.transactionId}` });
   const body = new URLSearchParams({
     store_id: id, store_passwd: pass, total_amount: String(a.fee), currency: 'BDT', tran_id: a.transactionId,
     success_url: `${SERVER_URL}/api/payment/success`, fail_url: `${SERVER_URL}/api/payment/fail`, cancel_url: `${SERVER_URL}/api/payment/cancel`,
@@ -41,4 +42,17 @@ router.post('/success', async (req, res) => {
 
 router.post('/fail', (req, res) => res.redirect(303, toClient('fail')));
 router.post('/cancel', (req, res) => res.redirect(303, toClient('cancel')));
+router.post('/demo/complete', auth('patient'), async (req, res) => {
+  if (process.env.PAYMENT_MODE !== 'demo') return res.status(404).json({ message: 'Not found' });
+  const a = await Appointment.findOne({ transactionId: String(req.body.tran), patientId: req.user._id, status: 'Pending', paymentStatus: 'Unpaid' });
+  if (!a) return res.status(404).json({ message: 'Pending payment not found' });
+  const outcome = ['success', 'cancel'].includes(req.body.outcome) ? req.body.outcome : 'fail';
+  if (outcome === 'success') {
+    a.paymentStatus = 'Paid';
+    a.status = 'Confirmed';
+    await a.save();
+  }
+  res.json({ outcome });
+});
 module.exports = router;
+

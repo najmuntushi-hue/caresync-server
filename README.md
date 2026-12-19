@@ -27,3 +27,6 @@ Client: https://caresync-client-gules.vercel.app
 2. Create `.env` with: PORT, MONGODB_URI, JWT_SECRET, CLIENT_URL, SERVER_URL, ADMIN_EMAIL, ADMIN_PASSWORD, GEMINI_API_KEY, GEMINI_MODEL, SSLCOMMERZ_STORE_ID, SSLCOMMERZ_STORE_PASS
 3. `node seed.js` to create the admin
 4. `npm run dev`
+
+## Payment
+SSLCommerz sandbox integration is implemented (init, validation, success/fail/cancel handlers). When the sandbox is unreachable, set PAYMENT_MODE=demo to use a built-in sandbox payment simulation page instead. Remove PAYMENT_MODE to use the real SSLCommerz gateway with SSLCOMMERZ_STORE_ID and SSLCOMMERZ_STORE_PASS.
