@@ -38,7 +38,24 @@ router.patch('/me', auth(), async (req, res) => {
   if (update.name === '') delete update.name;
   res.json(await User.findByIdAndUpdate(req.user._id, update, { new: true, runValidators: true }));
 });
+router.post('/google', async (req, res) => {
+  if (!process.env.GOOGLE_CLIENT_ID) return res.status(503).json({ message: 'Google login is not configured' });
+  const r = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(String(req.body.credential))}`);
+  const g = await r.json();
+  if (!r.ok || g.aud !== process.env.GOOGLE_CLIENT_ID || g.email_verified !== 'true')
+    return res.status(401).json({ message: 'Google login failed' });
+  let user = await User.findOne({ email: g.email.toLowerCase() });
+  if (!user) {
+    user = await User.create({
+      name: g.name || g.email, email: g.email, image: g.picture, role: 'patient',
+      password: await bcrypt.hash(require('crypto').randomBytes(16).toString('hex'), 10),
+    });
+  }
+  if (user.suspended) return res.status(403).json({ message: 'Account suspended' });
+  res.json(session(user));
+});
 module.exports = router;
+
 
 
 
