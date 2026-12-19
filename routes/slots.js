@@ -21,4 +21,18 @@ router.delete('/:id', auth('operator'), async (req, res) => {
   if (!slot) return res.status(404).json({ message: 'Open slot not found' });
   res.json({ message: 'Slot removed' });
 });
+router.patch('/:id', auth('operator'), async (req, res) => {
+  const slot = await Slot.findOne({ _id: req.params.id, doctorId: req.user._id, booked: false });
+  if (!slot) return res.status(404).json({ message: 'Open slot not found' });
+  const date = String(req.body.date ?? slot.date);
+  const start = String(req.body.start ?? slot.start);
+  const end = String(req.body.end ?? slot.end);
+  if (!(start < end)) return res.status(400).json({ message: 'End time must be after start time' });
+  const clash = await Slot.exists({ _id: { $ne: slot._id }, doctorId: slot.doctorId, date, start: { $lt: end }, end: { $gt: start } });
+  if (clash) return res.status(409).json({ message: 'This overlaps another slot' });
+  Object.assign(slot, { date, start, end, fee: req.body.fee ?? slot.fee, mode: req.body.mode ?? slot.mode });
+  await slot.save();
+  res.json(slot);
+});
 module.exports = router;
+
