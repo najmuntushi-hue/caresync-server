@@ -1,11 +1,29 @@
 # CareSync API
-Backend for CareSync, a telehealth and specialist booking platform.
 
-## Features
-JWT role-based auth, doctor search with pagination, slot overlap and double-booking prevention, operator analytics, admin doctor verification.
+Express and MongoDB backend for CareSync, a telehealth and specialist booking platform.
 
-## Setup
-1. npm install
-2. Create .env with PORT, MONGODB_URI, JWT_SECRET, CLIENT_URL, ADMIN_EMAIL, ADMIN_PASSWORD
-3. node seed.js
-4. npm run dev
+## Live
+API: https://caresync-server-y88z.onrender.com
+Client: https://caresync-client-gules.vercel.app
+
+## Test Credentials
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@caresync.com | Admin@1234 |
+| Doctor | doctor@caresync.com | Doctor@1234 |
+| Patient | patient@caresync.com | Patient@1234 |
+
+## Key Features
+- JWT authentication with role-based middleware (401 and 403 responses)
+- Doctor search API with compound filters, sorting and server-side pagination
+- Slot overlap prevention and atomic double-booking prevention
+- Operator analytics using a MongoDB aggregation pipeline
+- Admin doctor verification, suspension, overview and transaction audit
+- Gemini AI health assistant endpoint
+- SSLCommerz sandbox payment endpoints
+
+## Local Setup
+1. `npm install`
+2. Create `.env` with: PORT, MONGODB_URI, JWT_SECRET, CLIENT_URL, SERVER_URL, ADMIN_EMAIL, ADMIN_PASSWORD, GEMINI_API_KEY, GEMINI_MODEL, SSLCOMMERZ_STORE_ID, SSLCOMMERZ_STORE_PASS
+3. `node seed.js` to create the admin
+4. `npm run dev`
