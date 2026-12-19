@@ -54,7 +54,19 @@ router.post('/google', async (req, res) => {
   if (user.suspended) return res.status(403).json({ message: 'Account suspended' });
   res.json(session(user));
 });
+router.get('/saved', auth('patient'), async (req, res) => {
+  res.json(await User.find({ _id: { $in: req.user.saved || [] }, role: 'operator', verified: true }).select('-email -saved'));
+});
+
+router.patch('/saved/:doctorId', auth('patient'), async (req, res) => {
+  const ok = await User.exists({ _id: req.params.doctorId, role: 'operator', verified: true });
+  if (!ok) return res.status(404).json({ message: 'Doctor not found' });
+  const saved = req.body.saved === true;
+  await User.updateOne({ _id: req.user._id }, saved ? { $addToSet: { saved: req.params.doctorId } } : { $pull: { saved: req.params.doctorId } });
+  res.json({ saved });
+});
 module.exports = router;
+
 
 
 

@@ -13,6 +13,8 @@ module.exports = model('User', new Schema({
   clinic: String,
   verified: { type: Boolean, default: false },
   suspended: { type: Boolean, default: false },
+  saved: [{ type: Schema.Types.ObjectId, ref: 'User' }],
 }, { timestamps: true }));
+
 
 
