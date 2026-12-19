@@ -9,4 +9,8 @@ module.exports = model('Appointment', new Schema({
   paymentStatus: { type: String, enum: ['Unpaid', 'Paid'], default: 'Unpaid' },
   transactionId: String,
   rating: { type: Number, min: 1, max: 5 },
+  symptoms: String,
+  prescription: String,
+  notes: String,
 }, { timestamps: true }));
+

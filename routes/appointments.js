@@ -13,7 +13,7 @@ router.post('/', auth('patient'), async (req, res) => {
   const slot = await Slot.findOneAndUpdate({ _id: req.body.slotId, booked: false }, { booked: true });
   if (!slot) return res.status(409).json({ message: 'This slot is already booked' });
   try {
-    res.status(201).json(await Appointment.create({ patientId: req.user._id, doctorId: slot.doctorId, slotId: slot._id, fee: slot.fee }));
+    res.status(201).json(await Appointment.create({ patientId: req.user._id, doctorId: slot.doctorId, slotId: slot._id, fee: slot.fee, symptoms: String(req.body.symptoms || '').slice(0, 500) }));
   } catch (e) {
     await Slot.findByIdAndUpdate(slot._id, { booked: false });
     throw e;
@@ -40,4 +40,13 @@ router.patch('/:id/rating', auth('patient'), async (req, res) => {
   if (!a) return res.status(404).json({ message: 'Completed appointment not found' });
   res.json(a);
 });
+router.patch('/:id/prescription', auth('operator'), async (req, res) => {
+  const a = await Appointment.findOneAndUpdate(
+    { _id: req.params.id, doctorId: req.user._id, status: { $ne: 'Cancelled' } },
+    { prescription: String(req.body.prescription || '').slice(0, 2000), notes: String(req.body.notes || '').slice(0, 2000) },
+    { new: true });
+  if (!a) return res.status(404).json({ message: 'Appointment not found' });
+  res.json(a);
+});
 module.exports = router;
+
