@@ -10,11 +10,11 @@ const session = (u) => ({
 });
 
 router.post('/register', async (req, res) => {
-  const { name, email, password, role, image, department, location, fee, clinic } = req.body;
+  const { name, email, password, role, image, department, location, fee, clinic, regNo, regNo } = req.body;
   if (!/^(?=.*[a-z])(?=.*[A-Z]).{6,}$/.test(password || ''))
     return res.status(400).json({ message: 'Password needs 6+ characters with upper and lowercase letters' });
   const user = await User.create({
-    name, email, image, department, location, fee, clinic,
+    name, email, image, department, location, fee, clinic, regNo,
     password: await bcrypt.hash(password, 10),
     role: role === 'operator' ? 'operator' : 'patient',
   });
@@ -32,7 +32,7 @@ router.post('/login', async (req, res) => {
 router.get('/me', auth(), (req, res) => res.json(req.user));
 router.patch('/me', auth(), async (req, res) => {
   const update = {};
-  for (const k of ['name', 'bio', 'phone', 'image']) {
+  for (const k of ['name', 'bio', 'phone', 'image', 'regNo']) {
     if (typeof req.body[k] === 'string') update[k] = req.body[k].trim().slice(0, 500);
   }
   if (update.name === '') delete update.name;
@@ -66,6 +66,7 @@ router.patch('/saved/:doctorId', auth('patient'), async (req, res) => {
   res.json({ saved });
 });
 module.exports = router;
+
 
 
 

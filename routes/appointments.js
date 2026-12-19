@@ -5,7 +5,7 @@ const auth = require('../middleware/auth');
 
 router.get('/', auth('patient', 'operator'), async (req, res) => {
   const key = req.user.role === 'patient' ? 'patientId' : 'doctorId';
-  res.json(await Appointment.find({ [key]: req.user._id }).populate('slotId').populate('patientId doctorId', 'name image').sort('-createdAt'));
+  res.json(await Appointment.find({ [key]: req.user._id }).populate('slotId').populate('patientId doctorId', 'name image regNo clinic department').sort('-createdAt'));
 });
 
 router.post('/', auth('patient'), async (req, res) => {
@@ -49,4 +49,5 @@ router.patch('/:id/prescription', auth('operator'), async (req, res) => {
   res.json(a);
 });
 module.exports = router;
+
 

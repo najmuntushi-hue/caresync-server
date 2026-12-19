@@ -6,6 +6,7 @@ module.exports = model('User', new Schema({
   role: { type: String, enum: ['patient', 'operator', 'admin'], default: 'patient' },
   image: String,
   bio: String,
+  regNo: String,
   phone: String,
   department: String,
   location: String,
@@ -15,6 +16,7 @@ module.exports = model('User', new Schema({
   suspended: { type: Boolean, default: false },
   saved: [{ type: Schema.Types.ObjectId, ref: 'User' }],
 }, { timestamps: true }));
+
 
 
 
